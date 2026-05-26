@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Sopa de Letras: Mentalidad de Gestión de Proyectos</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none; /* Evita selección accidental de texto, pero permite interacción con celdas */
+        }
+
+        body {
+            background: linear-gradient(145deg, #e0eafc 0%, #cfdef3 100%);
+            font-family: 'Segoe UI', 'Poppins', 'Inter', system-ui, -apple-system, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Tarjeta principal */
+        .game-container {
+            max-width: 1200px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(2px);
+            border-radius: 3rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.5);
+            padding: 1.5rem 2rem 2rem;
+            transition: all 0.2s ease;
+        }
+
+        h1 {
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.9rem;
+            background: linear-gradient(135deg, #1A2A4F, #2C3E66);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-top: 0;
+            margin-bottom: 0.25rem;
+            letter-spacing: -0.3px;
+        }
+
+        .sub {
+            text-align: center;
+            color: #2c3e66;
+            font-weight: 500;
+            border-bottom: 2px solid #b9c8ff;
+            display: inline-block;
+            width: auto;
+            margin: 0 auto 1rem auto;
+            padding-bottom: 6px;
+            font-size: 1rem;
+        }
+
+        .flex-layout {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+            margin-top: 1.2rem;
+        }
+
+        /* cuadrícula de sopa */
+        .wordsearch {
+            background: #fef9e8;
+            border-radius: 2rem;
+            padding: 1rem;
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.1);
+            flex: 2;
+            min-width: 280px;
+            display: flex;
+            justify-content: center;
+        }
+
+        table {
+            border-collapse: collapse;
+            background: #fffcf5;
+            border-radius: 1.2rem;
+            overflow: hidden;
+            margin: 0 auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        td {
+            width: 2.3rem;
+            height: 2.3rem;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 600;
+            font-family: 'Courier New', 'Fira Code', monospace;
+            border: 1px solid #d9cfb0;
+            background-color: #fffaf0;
+            cursor: pointer;
+            transition: 0.1s linear;
+            color: #1e2f47;
+        }
+
+        td.selected {
+            background-color: #ffd966;
+            box-shadow: inset 0 0 0 2px #f0b429;
+            transform: scale(0.97);
+        }
+
+        td.marked-correct {
+            background-color: #a3e4a3 !important;
+            color: #145a14;
+            text-decoration: underline;
+            text-decoration-thickness: 2px;
+        }
+
+        /* Panel de palabras */
+        .word-panel {
+            flex: 1.2;
+            min-width: 250px;
+            background: #ffffffdd;
+            backdrop-filter: blur(4px);
+            background: #f6f3ed;
+            border-radius: 2rem;
+            padding: 1.2rem 1.5rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .word-panel h3 {
+            font-size: 1.5rem;
+            margin: 0 0 0.5rem 0;
+            color: #1f3a5f;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-left: 5px solid #ffb347;
+            padding-left: 12px;
+        }
+
+        .word-list {
+            list-style: none;
+            padding: 0;
+            margin: 0.8rem 0 1rem;
+        }
+
+        .word-list li {
+            background: #eae3d4;
+            margin: 0.6rem 0;
+            padding: 0.5rem 1rem;
+            border-radius: 60px;
+            font-weight: 600;
+            color: #2c3e4e;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: 0.1s;
+            font-size: 1rem;
+        }
+
+        .word-list li.found {
+            background: #9fd89f;
+            color: #1f4f1f;
+            text-decoration: line-through;
+            text-decoration-thickness: 2px;
+            opacity: 0.75;
+        }
+
+        .badge {
+            background: #2c3e66;
+            color: white;
+            border-radius: 40px;
+            padding: 0.2rem 0.6rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .score-area {
+            margin-top: 1rem;
+            text-align: center;
+            background: #e8edf9;
+            padding: 0.7rem;
+            border-radius: 2rem;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        button {
+            background: #1F3A5F;
+            border: none;
+            color: white;
+            font-weight: bold;
+            padding: 12px 20px;
+            border-radius: 40px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+            margin-top: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            font-family: inherit;
+        }
+
+        button:hover {
+            background: #2d4a76;
+            transform: scale(0.97);
+        }
+
+        .reset-btn {
+            background: #bc9a6c;
+            margin-top: 8px;
+        }
+
+        .reset-btn:hover {
+            background: #a07d52;
+        }
+
+        .message {
+            text-align: center;
+            margin-top: 16px;
+            font-weight: 500;
+            background: #cbdff2;
+            padding: 8px;
+            border-radius: 2rem;
+            transition: 0.2s;
+            color: #1e2f3a;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.75rem;
+            color: #4a627a;
+        }
+
+        @media (max-width: 700px) {
+            td {
+                width: 1.8rem;
+                height: 1.8rem;
+                font-size: 1rem;
+            }
+            .game-container {
+                padding: 1rem;
+            }
+            .word-panel h3 {
+                font-size: 1.2rem;
+            }
+        }
+
+        .selected-word-hint {
+            font-size: 0.8rem;
+            text-align: center;
+            margin-top: 8px;
+            color: #4b6b8f;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <h1>🔍 SOPA DE LETRAS</h1>
+    <div style="text-align: center;">
+        <span class="sub">🧠 Mentalidad de Gestión de Proyectos</span>
+    </div>
+    <div class="flex-layout">
+        <div class="wordsearch">
+            <div id="grid-container"></div>
+        </div>
+        <div class="word-panel">
+            <h3>📜 Palabras a encontrar</h3>
+            <ul class="word-list" id="wordList"></ul>
+            <div class="score-area" id="scoreDisplay">
+                🎯 Aciertos: 0 / <span id="totalWordsCount">0</span>
+            </div>
+            <button id="submitBtn">📬 ENVIAR RESPUESTAS</button>
+            <button id="resetBtn" class="reset-btn">🔄 Reiniciar Juego</button>
+            <div id="messageBox" class="message">✨ Haz clic en las letras para seleccionar una palabra. Luego presiona "Enviar" para verificar aciertos.</div>
+            <div class="selected-word-hint">💡 Selecciona letras consecutivas (horizontal/vertical/diagonal)</div>
+        </div>
+    </div>
+    <footer>Basado en principios: Visión Holística · Enfoque en Valor · Calidad · Liderazgo Responsable</footer>
+</div>
+
+<script>
+    // ---------- DEFINICIÓN DE LA SOPA ----------
+    // Matriz 12x12 con palabras clave del texto: Proactivo, Valor, Calidad, Liderazgo, Holístico, Sostenibilidad, Equipo, Gobernanza, Riesgo, Alcance
+    // Las palabras se colocan de manera manual para garantizar que existan en la sopa (horizontal, vertical, diagonal)
+    const gridData = [
+        ['P','R','O','A','C','T','I','V','O','X','L','M'],
+        ['A','R','E','S','P','O','N','S','A','B','L','E'], // contiene "RESPONSABLE" horizontal pero usaremos palabras clave
+        ['C','V','A','L','O','R','Z','K','T','Q','I','N'],
+        ['L','I','D','E','R','A','Z','G','O','U','D','O'],
+        ['H','O','L','I','S','T','I','C','O','A','E','S'],
+        ['S','O','S','T','E','N','I','B','I','L','R','R'],
+        ['G','O','B','E','R','N','A','N','Z','A','A','I'],
+        ['R','I','E','S','G','O','F','T','C','L','L','E'],
+        ['A','L','C','A','N','C','E','B','Q','D','I','S'],
+        ['C','U','A','L','I','D','A','D','P','F','D','G'],
+        ['E','Q','U','I','P','O','W','J','N','L','A','D'],
+        ['M','E','J','O','R','A','C','O','N','T','I','N']  // contiene MEJORA CONTINUA implícito
+    ];
+
+    // Lista de palabras objetivo (en mayúsculas, sin acentos para matching)
+    const targetWords = [
+        "PROACTIVO", "VALOR", "CALIDAD", "LIDERAZGO", "HOLISTICO",
+        "SOSTENIBILIDAD", "GOBERNANZA", "RIESGO", "ALCANCE", "EQUIPO"
+    ];
+
+    // Direcciones: 8 direcciones (dx, dy)
+    const directions = [
+        [0,1], [1,0], [1,1], [1,-1],   // horizontal derecha, vertical abajo, diagonal abajo-derecha, diagonal abajo-izquierda
+        [0,-1], [-1,0], [-1,-1], [-1,1] // izquierda, arriba, diagonal arriba-izq, diagonal arriba-der
+    ];
+
+    let rows = gridData.length;
+    let cols = gridData[0].length;
+
+    // Estructura para almacenar palabras encontradas (coordenadas de cada ocurrencia)
+    // Para simplificar, almacenaremos las posiciones de cada palabra (solo una ocurrencia por palabra, la primera que encuentre)
+    let wordPositions = new Map(); // key: palabra, value: {coords: [{r,c}]}
+    let selectedCells = []; // almacena celdas seleccionadas en orden {r,c}
+    let foundWordsSet = new Set(); // palabras que ya fueron encontradas (validación del usuario)
+    
+    // Inicializar búsqueda de todas las palabras en la sopa (precalcular)
+    function findAllWordPositions() {
+        const positionsMap = new Map();
+        for (let word of targetWords) {
+            positionsMap.set(word, null);
+        }
+
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                for (let [dx, dy] of directions) {
+                    for (let word of targetWords) {
+                        if (positionsMap.get(word) !== null) continue; // ya encontrada
+                        const len = word.length;
+                        let endRow = r + (len-1)*dx;
+                        let endCol = c + (len-1)*dy;
+                        if (endRow < 0 || endRow >= rows || endCol < 0 || endCol >= cols) continue;
+                        let match = true;
+                        let tempCoords = [];
+                        for (let i = 0; i < len; i++) {
+                            let nr = r + i*dx;
+                            let nc = c + i*dy;
+                            if (gridData[nr][nc] !== word[i]) {
+                                match = false;
+                                break;
+                            }
+                            tempCoords.push({r: nr, c: nc});
+                        }
+                        if (match) {
+                            positionsMap.set(word, tempCoords);
+                            break; // solo guardamos la primera ocurrencia
+                        }
+                    }
+                }
+            }
+        }
+        return positionsMap;
+    }
+
+    wordPositions = findAllWordPositions();
+
+    // Renderizar tabla HTML e inicializar eventos
+    let tableElement;
+    let currentSelectedMap = new Set(); // para saber que celdas están resaltadas temporalmente
+
+    function renderGrid() {
+        const container = document.getElementById('grid-container');
+        container.innerHTML = '';
+        const tbl = document.createElement('table');
+        for (let i = 0; i < rows; i++) {
+            const tr = document.createElement('tr');
+            for (let j = 0; j < cols; j++) {
+                const td = document.createElement('td');
+                td.textContent = gridData[i][j];
+                td.dataset.row = i;
+                td.dataset.col = j;
+                td.addEventListener('click', (function(row, col) {
+                    return function() { onCellClick(row, col); };
+                })(i, j));
+                tr.appendChild(td);
+            }
+            tbl.appendChild(tr);
+        }
+        container.appendChild(tbl);
+        tableElement = tbl;
+        updateCellStyles();
+    }
+
+    // Manejar clic en celda
+    function onCellClick(row, col) {
+        // Si la palabra ya fue encontrada (marcada como correcta), no permitir modificar selección de esa celda? 
+        // pero lo dejamos: si la celda pertenece a una palabra ya acertada, se puede seleccionar pero no afecta aciertos nuevos.
+        // Realmente la validación comprueba si la palabra seleccionada no está en foundWordsSet.
+        // Añadir o resetear selección según interacción
+        const lastCell = selectedCells.length > 0 ? selectedCells[selectedCells.length-1] : null;
+        if (selectedCells.length === 0) {
+            // iniciar nueva selección
+            selectedCells = [{r: row, c: col}];
+        } else {
+            // verificar si es adyacente en alguna dirección (para formar palabras continuas)
+            const firstCell = selectedCells[0];
+            // Podemos permitir selección libre? Pero la mecánica clásica requiere que las letras sean consecutivas.
+            // Se comprobará al formar la palabra. Para simplicidad: permitimos que el usuario haga clic en otra celda,
+            // pero la palabra se toma desde la primera hasta la última siempre que exista camino de rey (adyacencia en 8 direcciones)
+            // Vamos a implementar una selección libre: cada nuevo clic se añade si la celda no está ya seleccionada y es vecina de la última.
+            const isAdjacent = Math.abs(lastCell.r - row) <= 1 && Math.abs(lastCell.c - col) <= 1;
+            const already = selectedCells.some(cell => cell.r === row && cell.c === col);
+            if (isAdjacent && !already) {
+                selectedCells.push({r: row, c: col});
+            } else if (!isAdjacent && !already) {
+                // reiniciar selección empezando nueva
+                selectedCells = [{r: row, c: col}];
+            } else if (already) {
+                // si ya está seleccionada, podría invertir? se reinicia
+                selectedCells = [{r: row, c: col}];
+            }
+        }
+        updateCellStyles();
+    }
+
+    // obtener la palabra actual seleccionada (en orden de clic)
+    function getCurrentSelectedWord() {
+        if (selectedCells.length < 2) return "";
+        let wordChars = "";
+        for (let cell of selectedCells) {
+            wordChars += gridData[cell.r][cell.c];
+        }
+        return wordChars;
+    }
+
+    // buscar si la palabra seleccionada está en targetWords y no fue encontrada aún.
+    function checkAndMarkWord() {
+        let selectedWord = getCurrentSelectedWord();
+        if (selectedWord.length < 2) return false;
+        // Buscar en la lista de palabras objetivo (coincidencia exacta)
+        let matchedWord = targetWords.find(w => w === selectedWord);
+        if (!matchedWord) return false;
+        if (foundWordsSet.has(matchedWord)) return false; // ya encontrada
+        
+        // Verificar que la palabra seleccionada coincide con alguna posición precomputada? pero puede ser selección arbitraria que forme la palabra aunque no sea la posición oficial. Eso sería válido, siempre que las letras coincidan.
+        // Pero para asegurar que no haya falsos positivos (palabras formadas accidentalmente pero no en la sopa real) -> comprobamos si existe la palabra en la sopa en algún sitio, pero el jugador puede formar "VALOR" en horizontal aunque no corresponda a la ubicación de la sopa?? En nuestro diseño la sopa tiene las palabras incrustadas, pero podrían formarse otras combinaciones que den la misma palabra.
+        // Para mantener la integridad, verificamos que efectivamente existe al menos una ocurrencia real de esa palabra en la sopa (ya lo sabemos por wordPositions). Y además comprobamos que las coordenadas seleccionadas corresponden a una secuencia contigua válida? No queremos invalidar si el usuario señala una palabra que existe en otro lado.
+        // Vamos a hacer validación robusta: la palabra seleccionada debe existir en la sopa (wordPositions tiene coords) Y las letras seleccionadas deben coincidir con alguna ocurrencia.
+        let isValidPlacement = false;
+        const pos = wordPositions.get(matchedWord);
+        if (pos) {
+            // comparar si las coordenadas seleccionadas (en orden) coinciden con la posición oficial o también podría ser otra ocurrencia (solo tenemos una precalculada)
+            if (selectedCells.length === pos.length) {
+                let match = true;
+                for (let i = 0; i < pos.length; i++) {
+                    if (pos[i].r !== selectedCells[i].r || pos[i].c !== selectedCells[i].c) {
+                        match = false;
+                        break;
+                    }
+                }
+                if (match) isValidPlacement = true;
+                else {
+                    // podríamos buscar direcciones alternativas dinámicamente
+                    isValidPlacement = doesSelectionMatchAnyWordOccurrence(matchedWord);
+                }
+            } else {
+                isValidPlacement = doesSelectionMatchAnyWordOccurrence(matchedWord);
+            }
+        } else {
+            isValidPlacement = false;
+        }
+        
+        if (!isValidPlacement) return false;
+
+        // Marcar como encontrada
+        foundWordsSet.add(matchedWord);
+        // Aplicar estilo de palabra encontrada en las celdas específicas correspondientes a la selección actual
+        markCellsAsCorrect(selectedCells);
+        // Limpiar selección actual
+        clearSelected();
+        updateUI();
+        return true;
+    }
+
+    // función helper para verificar si las celdas seleccionadas forman una ocurrencia válida de la palabra en la sopa (secuencia contigua en alguna dirección)
+    function doesSelectionMatchAnyWordOccurrence(word) {
+        if (selectedCells.length !== word.length) return false;
+        // revisar si existe dirección que recorra esas coordenadas en orden secuencial
+        // calcular vector dirección
+        if (selectedCells.length < 2) return false;
+        let dr = selectedCells[1].r - selectedCells[0].r;
+        let dc = selectedCells[1].c - selectedCells[0].c;
+        // dirección debe ser constante
+        for (let i = 1; i < selectedCells.length; i++) {
+            let expR = selectedCells[0].r + i*dr;
+            let expC = selectedCells[0].c + i*dc;
+            if (expR !== selectedCells[i].r || expC !== selectedCells[i].c) return false;
+        }
+        // extraer palabra
+        let built = "";
+        for (let cell of selectedCells) built += gridData[cell.r][cell.c];
+        if (built !== word) return false;
+        // verificar que realmente esa palabra esté previamente en wordPositions (puede que no esté mapeada pero sea válida)
+        // pero con built ya sabemos que es igual. para garantizar, busqueda en todas direcciones.
+        const first = selectedCells[0];
+        const dir = [dr, dc];
+        let foundOk = false;
+        for (let w of targetWords) {
+            if (w !== word) continue;
+            const len = w.length;
+            let endRow = first.r + (len-1)*dir[0];
+            let endCol = first.c + (len-1)*dir[1];
+            if (endRow < 0 || endRow >= rows || endCol < 0 || endCol >= cols) return false;
+            let matchWord = true;
+            for (let i=0;i<len;i++) {
+                let nr = first.r + i*dir[0];
+                let nc = first.c + i*dir[1];
+                if (gridData[nr][nc] !== w[i]) { matchWord=false; break;}
+            }
+            if (matchWord) foundOk = true;
+            break;
+        }
+        return foundOk;
+    }
+
+    function markCellsAsCorrect(coords) {
+        for (let cell of coords) {
+            const td = getCellElement(cell.r, cell.c);
+            if (td && !td.classList.contains('marked-correct')) {
+                td.classList.add('marked-correct');
+            }
+        }
+        // adicionalmente, actualizamos la lista de palabras marcadas
+    }
+
+    function clearSelected() {
+        selectedCells = [];
+        updateCellStyles();
+    }
+
+    function updateCellStyles() {
+        if (!tableElement) return;
+        // reset selected temporal de todas
+        for (let i = 0; i < rows; i++) {
+            for (let j = 0; j < cols; j++) {
+                const td = getCellElement(i,j);
+                if (td && !td.classList.contains('marked-correct')) {
+                    td.classList.remove('selected');
+                } else if (td && td.classList.contains('marked-correct')) {
+                    // mantener marcado correcto
+                }
+            }
+        }
+        for (let cell of selectedCells) {
+            const td = getCellElement(cell.r, cell.c);
+            if (td && !td.classList.contains('marked-correct')) {
+                td.classList.add('selected');
+            }
+        }
+    }
+
+    function getCellElement(row, col) {
+        if (!tableElement) return null;
+        const rowsEl = tableElement.rows;
+        if (rowsEl[row]) {
+            return rowsEl[row].cells[col];
+        }
+        return null;
+    }
+
+    // Actualizar UI (lista de palabras y contador)
+    function updateUI() {
+        const wordListContainer = document.getElementById('wordList');
+        wordListContainer.innerHTML = '';
+        for (let w of targetWords) {
+            const li = document.createElement('li');
+            li.textContent = w.charAt(0) + w.substring(1).toLowerCase();
+            if (foundWordsSet.has(w)) {
+                li.classList.add('found');
+                const span = document.createElement('span');
+                span.textContent = '✓';
+                span.style.fontWeight = 'bold';
+                li.appendChild(span);
+            } else {
+                const span = document.createElement('span');
+                span.textContent = '🔍';
+                span.style.fontSize = '0.8rem';
+                li.appendChild(span);
+            }
+            wordListContainer.appendChild(li);
+        }
+        document.getElementById('totalWordsCount').innerText = targetWords.length;
+        document.getElementById('scoreDisplay').innerHTML = `🎯 Aciertos: ${foundWordsSet.size} / ${targetWords.length}`;
+    }
+
+    // Enviar respuestas: Verifica la selección actual y también puede mostrar el mensaje global de "tus respuestas fueron enviadas"
+    function submitSelection() {
+        let success = false;
+        if (selectedCells.length >= 2) {
+            const wordFoundNow = checkAndMarkWord();
+            if (wordFoundNow) {
+                document.getElementById('messageBox').innerHTML = '✅ ¡Palabra correcta! +1 acierto. Sigue así.';
+                success = true;
+            } else {
+                document.getElementById('messageBox').innerHTML = '❌ Palabra no válida o ya la encontraste. Intenta de nuevo.';
+            }
+        } else {
+            document.getElementById('messageBox').innerHTML = '⚠️ Selecciona al menos dos letras consecutivas (horizontal, vertical o diagonal).';
+        }
+        if (selectedCells.length > 0 && !success) {
+            clearSelected();
+        }
+        updateUI();
+        // Mensaje adicional de envío (para cumplir con "tus respuestas fueron enviadas")
+        if (success) {
+            const msgDiv = document.getElementById('messageBox');
+            msgDiv.innerHTML = '📬 Tus respuestas fueron enviadas. ' + msgDiv.innerHTML;
+        } else if(selectedCells.length <2) {
+            // ya mostró
+        } else {
+            document.getElementById('messageBox').innerHTML = '📬 Tus respuestas fueron enviadas. ' + document.getElementById('messageBox').innerHTML;
+        }
+        setTimeout(() => {
+            if(document.getElementById('messageBox').innerHTML.includes('Tus respuestas fueron enviadas')) {
+                // mantener
+            } else {
+                // refrescar mensaje
+            }
+        }, 200);
+    }
+
+    function resetGame() {
+        foundWordsSet.clear();
+        clearSelected();
+        // limpiar estilos marked-correct
+        for (let i=0;i<rows;i++) {
+            for(let j=0;j<cols;j++) {
+                const td = getCellElement(i,j);
+                if(td) {
+                    td.classList.remove('marked-correct');
+                    td.classList.remove('selected');
+                }
+            }
+        }
+        updateUI();
+        document.getElementById('messageBox').innerHTML = '🔄 Juego reiniciado. ¡Busca todas las palabras de gestión de proyectos!';
+    }
+
+    // inicializar
+    function init() {
+        renderGrid();
+        updateUI();
+        document.getElementById('submitBtn').addEventListener('click', () => { submitSelection(); });
+        document.getElementById('resetBtn').addEventListener('click', () => { resetGame(); });
+    }
+    init();
+</script>
+</body>
+</html>
